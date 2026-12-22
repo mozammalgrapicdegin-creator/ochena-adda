@@ -238,7 +238,14 @@
            (Math.floor(Math.random() * 90) + 10);
   }
   $('alias').placeholder = 'e.g. ' + newAlias() + ' (optional)';
-  $('diceBtn').addEventListener('click', function () { $('alias').placeholder = 'e.g. ' + newAlias() + ' (optional)'; });
+  $('diceBtn').addEventListener('click', function () { $('alias').value = newAlias(); });
+  function syncAge() {
+    var ok = $('ageCheck').checked;
+    $('startBtn').disabled = !ok;
+    $('startBtn').style.opacity = ok ? '1' : '.45';
+  }
+  $('ageCheck').addEventListener('change', syncAge);
+  setInterval(syncAge, 500);
 
   socket.on('stats', function (s) { $('onlineCount').textContent = s.online; });
   socket.on('welcome', function () { /* server alias available if needed */ });
