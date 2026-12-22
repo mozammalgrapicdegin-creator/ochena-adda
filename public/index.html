@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>অচেনা আড্ডা — নাম ছাড়াই অচেনা মানুষের সঙ্গে আড্ডা</title>
-<meta name="description" content="অ্যাকাউন্ট ছাড়াই ছদ্মনামে অচেনা মানুষের সঙ্গে লাইভ আড্ডা। এক ট্যাপেই শুরু।">
+<title>Ochena Adda — Chat with Strangers, No Name Needed</title>
+<meta name="description" content="Live anonymous chat with strangers. No account needed. Start in one tap.">
 <style>
   :root{
     --bg:#0f1020; --card:#1a1c33; --card2:#22244a; --text:#f2f2fa; --muted:#a5a7c9;
@@ -121,83 +121,87 @@
 </head>
 <body>
 <header>
-  <div class="logo">অচেনা <span>আড্ডা</span></div>
-  <div class="online"><span class="dot"></span><span id="onlineCount">…</span> জন অনলাইনে</div>
+  <div class="logo">Ochena <span>Adda</span></div>
+  <div class="online"><span class="dot"></span><span id="onlineCount">…</span> online now</div>
 </header>
 
 <main>
-  <div class="sponsor">📣 <b>স্পন্সরের জায়গা</b> — আপনার ব্র্যান্ড এখানে দেখাতে চাইলে যোগাযোগ করুন</div>
+  <div class="sponsor">📣 <b>Sponsor space</b> — want your brand here? Contact us</div>
 
   <!-- HOME -->
   <section id="home">
-    <h1>নাম ছাড়াই,<br>অচেনা মানুষের সঙ্গে আড্ডা</h1>
-    <p>অ্যাকাউন্ট লাগবে না। এক ট্যাপেই বাংলাদেশের কোথাও থাকা<br>একজন অচেনা মানুষের সঙ্গে চ্যাট শুরু।</p>
+    <h1>No name needed,<br>chat with a stranger</h1>
+    <p>No account needed. One tap and you are chatting<br>with a stranger somewhere in Bangladesh.</p>
 
     <div class="alias-box">
-      <label>তোমার ছদ্মনাম (আসল নাম দিও না)</label>
+      <label>Nickname (optional — leave empty to join without one)</label>
       <div class="alias-row">
         <input id="alias" maxlength="24" autocomplete="off">
-        <button id="diceBtn" title="নতুন নাম">🎲</button>
+        <button id="diceBtn" title="New nickname">🎲</button>
       </div>
     </div>
 
-    <div class="group-label">কী নিয়ে আড্ডা দিতে চাও?</div>
+    <div class="group-label">What do you want to talk about?</div>
     <div class="chips" id="topicChips">
-      <button class="chip active" data-v="any">যেকোনো</button>
-      <button class="chip" data-v="adda">আড্ডা</button>
-      <button class="chip" data-v="mon">মনের কথা</button>
-      <button class="chip" data-v="gan">গান-সিনেমা</button>
-      <button class="chip" data-v="porashona">পড়াশোনা</button>
-      <button class="chip" data-v="career">ক্যারিয়ার</button>
-      <button class="chip" data-v="golpo">গল্প</button>
+      <button class="chip active" data-v="any">Anything</button>
+      <button class="chip" data-v="adda">Chit-chat</button>
+      <button class="chip" data-v="mon">Heart to heart</button>
+      <button class="chip" data-v="gan">Music & movies</button>
+      <button class="chip" data-v="porashona">Study</button>
+      <button class="chip" data-v="career">Career</button>
+      <button class="chip" data-v="golpo">Stories</button>
     </div>
 
-    <div class="group-label">আজ মন কেমন?</div>
+    <div class="group-label">How is your mood today?</div>
     <div class="chips" id="moodChips">
-      <button class="chip active" data-v="any">যেমনই হোক</button>
-      <button class="chip" data-v="hasikhushi">হাসিখুশি 😄</button>
-      <button class="chip" data-v="monkharap">মন খারাপ 😔</button>
-      <button class="chip" data-v="bore">বোর লাগছে 🥱</button>
-      <button class="chip" data-v="chinta">চিন্তায় আছি 🤔</button>
+      <button class="chip active" data-v="any">Whatever</button>
+      <button class="chip" data-v="hasikhushi">Happy 😄</button>
+      <button class="chip" data-v="monkharap">Sad 😔</button>
+      <button class="chip" data-v="bore">Bored 🥱</button>
+      <button class="chip" data-v="chinta">Worried 🤔</button>
     </div>
 
-    <button class="start-btn" id="startBtn">আড্ডা শুরু করো →</button>
+    <label style="display:flex;gap:10px;align-items:center;justify-content:center;margin-top:24px;font-size:15px;cursor:pointer">
+      <input type="checkbox" id="ageCheck" style="width:20px;height:20px;accent-color:var(--accent)">
+      I agree — I am 18 years or older
+    </label>
+    <button class="start-btn" id="startBtn" disabled style="opacity:.45">Start chatting →</button>
     <p class="rules">
-      🔒 মোবাইল নম্বর, ইমেইল বা লিংক পাঠানো যাবে না — সিস্টেম আটকে দেবে।<br>
-      খারাপ ব্যবহার করলে রিপোর্টে ব্যান হতে পারো। ১৮+ দের জন্য।
+      🔒 Phone numbers, emails and links are blocked by the system.<br>
+      Bad behaviour can get you banned by reports. For ages 18+ only.
     </p>
   </section>
 
   <!-- WAITING -->
   <section id="waiting">
     <div class="pulse"></div>
-    <h2>সঙ্গী খুঁজছি…</h2>
-    <p id="waitingText">একটু অপেক্ষা করো, কেউ এলেই আড্ডা শুরু হবে।</p>
-    <button class="ghost-btn" id="cancelBtn">বাতিল করো</button>
+    <h2>Finding a partner…</h2>
+    <p id="waitingText">Please wait — chat starts as soon as someone joins.</p>
+    <button class="ghost-btn" id="cancelBtn">Cancel</button>
   </section>
 
   <!-- CHAT -->
   <section id="chat">
     <div class="chat-head">
       <div>
-        <div class="partner-name" id="partnerName">অচেনা সঙ্গী</div>
-        <div class="partner-sub" id="partnerSub">সংযুক্ত</div>
+        <div class="partner-name" id="partnerName">Stranger</div>
+        <div class="partner-sub" id="partnerSub">Connected</div>
       </div>
       <div class="head-btns">
-        <button id="reportBtn">রিপোর্ট</button>
-        <button id="leaveBtn">বের হও</button>
-        <button id="nextBtn">নতুন সঙ্গী →</button>
+        <button id="reportBtn">Report</button>
+        <button id="leaveBtn">Leave</button>
+        <button id="nextBtn">New partner →</button>
       </div>
     </div>
     <div id="messages"></div>
     <form class="composer" id="composer">
-      <input id="msgInput" placeholder="মেসেজ লিখো…" maxlength="500" autocomplete="off">
-      <button type="submit" aria-label="পাঠাও">➤</button>
+      <input id="msgInput" placeholder="Type a message…" maxlength="500" autocomplete="off">
+      <button type="submit" aria-label="Send">➤</button>
     </form>
   </section>
 </main>
 
-<footer>অচেনা আড্ডা © ২০২৬ · চ্যাট সংরক্ষণ করা হয় না</footer>
+<footer>Ochena Adda © 2026 · Chats are not stored</footer>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
@@ -226,23 +230,23 @@
   chipGroup('topicChips', function (v) { topic = v; });
   chipGroup('moodChips', function (v) { mood = v; });
 
-  var A = ['নীরব','হাসিখুশি','আড্ডাবাজ','স্বপ্নচারী','চায়ের কাপ','বৃষ্টিভেজা','রাতজাগা','গল্পবাজ','মনভোলা','শান্ত','দুষ্টু','কবি মন'];
-  var B = ['শ্রোতা','পথিক','বন্ধু','যাত্রী','মানুষ','আত্মা','ছায়া','পাখি','তারা','মেঘ'];
+  var A = ['Silent','Happy','Chatty','Dreamer','Tea Cup','Rainy','Night Owl','Storyteller','Forgetful','Calm','Naughty','Poet'];
+  var B = ['Listener','Walker','Friend','Traveler','Soul','Shadow','Bird','Star','Cloud','Moon'];
   function newAlias() {
     return A[Math.floor(Math.random() * A.length)] + ' ' +
            B[Math.floor(Math.random() * B.length)] + ' ' +
-           bn(Math.floor(Math.random() * 90) + 10);
+           (Math.floor(Math.random() * 90) + 10);
   }
-  $('alias').value = newAlias();
-  $('diceBtn').addEventListener('click', function () { $('alias').value = newAlias(); });
+  $('alias').placeholder = 'e.g. ' + newAlias() + ' (optional)';
+  $('diceBtn').addEventListener('click', function () { $('alias').placeholder = 'e.g. ' + newAlias() + ' (optional)'; });
 
-  socket.on('stats', function (s) { $('onlineCount').textContent = bn(s.online); });
+  socket.on('stats', function (s) { $('onlineCount').textContent = s.online; });
   socket.on('welcome', function () { /* server alias available if needed */ });
 
   function find() {
     inChat = false;
     show(waiting);
-    socket.emit('find', { alias: $('alias').value.trim() || newAlias(), topic: topic, mood: mood });
+    socket.emit('find', { alias: $('alias').value.trim() || 'Stranger', topic: topic, mood: mood });
     clearInterval(pollTimer);
     pollTimer = setInterval(function () { socket.emit('poll'); }, 4000);
   }
@@ -269,34 +273,34 @@
     inChat = true;
     messages.innerHTML = '';
     $('partnerName').textContent = data.partnerAlias;
-    $('partnerSub').textContent = 'সংযুক্ত · ছদ্মনামে আড্ডা চলছে';
+    $('partnerSub').textContent = 'Connected · anonymous chat';
     show(chat);
-    addMsg('সঙ্গী পাওয়া গেছে! সালাম দিয়ে শুরু করো 👋', 'system');
-    if (data.icebreaker) addMsg('💡 আড্ডা শুরুর প্রশ্ন: ' + data.icebreaker, 'ice');
+    addMsg('Partner found! Say hello 👋', 'system');
+    if (data.icebreaker) addMsg('💡 Icebreaker: ' + data.icebreaker, 'ice');
     input.focus();
   });
 
   socket.on('message', function (data) {
     addMsg(data.text, 'partner');
-    $('partnerSub').textContent = 'সংযুক্ত · ছদ্মনামে আড্ডা চলছে';
+    $('partnerSub').textContent = 'Connected · anonymous chat';
   });
   socket.on('message-sent', function (data) { addMsg(data.text, 'me'); });
   socket.on('system', function (data) { addMsg(data.text, 'system'); });
   socket.on('typing', function (data) {
-    $('partnerSub').textContent = data.typing ? 'লিখছে…' : 'সংযুক্ত · ছদ্মনামে আড্ডা চলছে';
+    $('partnerSub').textContent = data.typing ? 'Typing…' : 'Connected · anonymous chat';
   });
 
   socket.on('partner-left', function (data) {
     inChat = false;
-    var why = data.reason === 'reported' ? 'চ্যাট শেষ করা হয়েছে।'
-      : data.reason === 'skipped' ? 'সঙ্গী নতুন কারো কাছে চলে গেছে।'
-      : 'সঙ্গী চ্যাট ছেড়ে গেছে।';
-    addMsg(why + ' "নতুন সঙ্গী" চাপলেই আবার আড্ডা শুরু।', 'system');
-    $('partnerSub').textContent = 'সংযোগ শেষ';
+    var why = data.reason === 'reported' ? 'Chat ended.'
+      : data.reason === 'skipped' ? 'Your partner moved to someone new.'
+      : 'Your partner left the chat.';
+    addMsg(why + ' Tap "New partner" to chat again.', 'system');
+    $('partnerSub').textContent = 'Disconnected';
   });
 
   socket.on('banned', function () {
-    alert('অতিরিক্ত রিপোর্টের কারণে তুমি সাময়িকভাবে ব্যান হয়েছো। পরে আবার এসো।');
+    alert('You are temporarily banned due to too many reports. Come back later.');
     show(home);
   });
 
@@ -328,7 +332,7 @@
     show(home);
   });
   $('reportBtn').addEventListener('click', function () {
-    if (confirm('এই সঙ্গীকে রিপোর্ট করে চ্যাট শেষ করবে?')) {
+    if (confirm('Report this partner and end the chat?')) {
       socket.emit('report');
       inChat = false;
       show(home);
