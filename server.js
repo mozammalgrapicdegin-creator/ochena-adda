@@ -252,6 +252,14 @@ io.on('connection', (socket) => {
     socket.emit('message-sent', { text, at: now });
   });
 
+  socket.on('seen', () => {
+    if (!me.roomId) return;
+    const room = rooms.get(me.roomId);
+    if (!room) return;
+    const partnerId = room.a === socket.id ? room.b : room.a;
+    io.to(partnerId).emit('seen');
+  });
+
   socket.on('typing', (isTyping) => {
     if (!me.roomId) return;
     const room = rooms.get(me.roomId);
