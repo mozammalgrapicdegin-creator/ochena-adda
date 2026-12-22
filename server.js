@@ -264,11 +264,24 @@ io.on('connection', (socket) => {
   socket.on('next', () => {
     if (me.roomId) {
       const room = rooms.get(me.roomId);
+      let partnerId = null;
       if (room) {
-        const partnerId = room.a === socket.id ? room.b : room.a;
+        partnerId = room.a === socket.id ? room.b : room.a;
         me.avoid.add(partnerId);
+        const partner = users.get(partnerId);
+        if (partner) partner.avoid.add(socket.id);
       }
       endRoom(me.roomId, 'skipped', socket.id);
+      // The partner left behind also auto-searches for a new partner.
+      if (partnerId) {
+        const partner = users.get(partnerId);
+        const partnerSocket = io.sockets.sockets.get(partnerId);
+        if (partner && partnerSocket) {
+          partner.queueSince = Date.now();
+          if (!queue.includes(partnerId)) queue.push(partnerId);
+          if (!tryMatch(partnerSocket)) partnerSocket.emit('waiting', { waiting: queue.length });
+        }
+      }
     }
     me.queueSince = Date.now();
     if (!queue.includes(socket.id)) queue.push(socket.id);
@@ -282,26 +295,6 @@ io.on('connection', (socket) => {
     broadcastStats();
   });
 
-  socket.on('report', () => {
-    if (!me.roomId) return;
-    const room = rooms.get(me.roomId);
-    if (!room) return;
-    const partnerId = room.a === socket.id ? room.b : room.a;
-    const partner = users.get(partnerId);
-    me.avoid.add(partnerId);
-    if (partner) {
-      partner.reports++;
-      // 3 reports in one session -> 1 hour IP ban.
-      if (partner.reports >= 3) {
-        banned.set(partner.ip, Date.now() + 60 * 60 * 1000);
-        io.to(partnerId).emit('banned', { until: banned.get(partner.ip) });
-        io.sockets.sockets.get(partnerId)?.disconnect(true);
-      }
-    }
-    endRoom(me.roomId, 'reported', socket.id);
-    socket.emit('system', { text: 'Report received, thanks. Chat ended.' });
-    broadcastStats();
-  });
 
   socket.on('disconnect', () => {
     if (me.roomId) endRoom(me.roomId, 'left', socket.id);
