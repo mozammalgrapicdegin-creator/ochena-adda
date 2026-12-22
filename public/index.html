@@ -92,7 +92,6 @@
     font-family:inherit; cursor:pointer; font-weight:700;
   }
   #nextBtn{background:var(--accent); color:#fff}
-  #reportBtn{background:#3a1f2e; color:#ff8fab}
   #leaveBtn{background:var(--card2); color:var(--muted)}
   #messages{flex:1; overflow-y:auto; padding:6px 2px 14px; display:flex; flex-direction:column; gap:8px; min-height:200px}
   .msg{max-width:82%; padding:11px 15px; border-radius:18px; font-size:15.5px; line-height:1.55; word-break:break-word; white-space:pre-wrap}
@@ -168,7 +167,7 @@
     <button class="start-btn" id="startBtn" disabled style="opacity:.45">Start chatting →</button>
     <p class="rules">
       🔒 Phone numbers, emails and links are blocked by the system.<br>
-      Bad behaviour can get you banned by reports. For ages 18+ only.
+      Bad behaviour is filtered automatically. For ages 18+ only.
     </p>
   </section>
 
@@ -188,7 +187,6 @@
         <div class="partner-sub" id="partnerSub">Connected</div>
       </div>
       <div class="head-btns">
-        <button id="reportBtn">Report</button>
         <button id="leaveBtn">Leave</button>
         <button id="nextBtn">New partner →</button>
       </div>
@@ -302,8 +300,15 @@
     var why = data.reason === 'reported' ? 'Chat ended.'
       : data.reason === 'skipped' ? 'Your partner moved to someone new.'
       : 'Your partner left the chat.';
-    addMsg(why + ' Tap "New partner" to chat again.', 'system');
+    addMsg(why + ' Finding you a new partner…', 'system');
     $('partnerSub').textContent = 'Disconnected';
+    setTimeout(function () {
+      if (!inChat) {
+        show(waiting);
+        clearInterval(pollTimer);
+        pollTimer = setInterval(function () { socket.emit('poll'); }, 4000);
+      }
+    }, 1200);
   });
 
   socket.on('banned', function () {
@@ -337,13 +342,6 @@
     socket.emit('leave');
     inChat = false;
     show(home);
-  });
-  $('reportBtn').addEventListener('click', function () {
-    if (confirm('Report this partner and end the chat?')) {
-      socket.emit('report');
-      inChat = false;
-      show(home);
-    }
   });
 })();
 </script>
