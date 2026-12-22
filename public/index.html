@@ -117,6 +117,15 @@
     border-radius:50%; width:52px; height:52px; font-size:20px; cursor:pointer; flex-shrink:0;
   }
   body.chat-mode footer{display:none}
+
+  .end-card{display:none;background:var(--card);border-radius:20px;padding:18px;margin-top:10px;text-align:center}
+  .end-card button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:700;width:100%}
+  #talkAgainBtn{background:var(--card2);color:var(--accent2);border:1.5px solid #4a4d85}
+  .end-card p{color:var(--muted);font-size:13.5px;line-height:1.6;margin:12px 0}
+  .end-row{display:flex;gap:10px}
+  #endHomeBtn{background:var(--card2);color:var(--text)}
+  #endNewBtn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+  #saveChatBtn{background:transparent;color:var(--muted);margin-top:8px;font-size:14.5px}
   footer{text-align:center; padding:8px; font-size:12px; color:var(--muted); flex-shrink:0}
   .seen-mark{align-self:flex-end; font-size:11px; color:var(--muted); margin-top:-4px}
 </style>
@@ -198,6 +207,16 @@
       <input id="msgInput" placeholder="Type a message…" maxlength="500" autocomplete="off">
       <button type="submit" aria-label="Send">➤</button>
     </form>
+    <div class="end-card" id="endCard">
+      <button id="talkAgainBtn">↻ Talk again</button>
+      <p>Ended by mistake? Both of you must tap it within a minute.</p>
+      <p style="color:var(--text);font-weight:700;font-size:16px">Chat over. Talk to someone new?</p>
+      <div class="end-row">
+        <button id="endHomeBtn">Home</button>
+        <button id="endNewBtn">New chat</button>
+      </div>
+      <button id="saveChatBtn">🔖 Save chat on this phone</button>
+    </div>
   </section>
 </main>
 
@@ -284,7 +303,8 @@
   socket.on('matched', function (data) {
     clearInterval(pollTimer);
     inChat = true;
-    messages.innerHTML = '';
+    if (!data.reunion) messages.innerHTML = '';
+    $('endCard').style.display='none'; $('composer').style.display='flex';
     $('partnerName').textContent = data.partnerAlias;
     $('partnerSub').textContent = 'Connected · anonymous chat';
     show(chat);
@@ -336,9 +356,11 @@
         }
       }, 1200);
     } else {
-      // Partner pressed Leave: I stay in this chat screen.
-      addMsg(why + ' You are still here — tap "Next" when you want.', 'system');
-      $('partnerSub').textContent = 'Partner left';
+      addMsg('Stranger left the chat.', 'system');
+      $('partnerName').textContent = 'Stranger left';
+      $('partnerSub').textContent = $('onlineCount').textContent + ' online';
+      reunionId = data.reunionId || null;
+      showEndCard();
     }
   });
 
@@ -370,9 +392,35 @@
     pollTimer = setInterval(function () { socket.emit('poll'); }, 4000);
   });
   $('leaveBtn').addEventListener('click', function () {
-    wantChat=false; socket.emit('leave');
+    socket.emit('leave');
     inChat = false;
-    show(home);
+    $('partnerName').textContent = 'Chat ended';
+    $('partnerSub').textContent = $('onlineCount').textContent + ' online';
+    showEndCard();
+  });
+
+  var reunionId = null;
+  function showEndCard(){
+    $('composer').style.display='none';
+    $('endCard').style.display='block';
+    $('talkAgainBtn').textContent='↻ Talk again';
+    $('talkAgainBtn').disabled=false;
+    messages.scrollTop = messages.scrollHeight;
+  }
+  socket.on('chat-ended', function(data){ reunionId = data.reunionId || null; });
+  socket.on('talk-again-waiting', function(){ $('talkAgainBtn').textContent='Waiting for partner…'; });
+  socket.on('talk-again-request', function(){ $('talkAgainBtn').textContent='↻ Partner wants to talk again — tap!'; });
+  socket.on('talk-again-failed', function(){ $('talkAgainBtn').textContent='Talk again expired'; $('talkAgainBtn').disabled=true; });
+  $('talkAgainBtn').addEventListener('click', function(){
+    if (!reunionId) { $('talkAgainBtn').textContent='Talk again expired'; return; }
+    socket.emit('talk-again', { reunionId: reunionId });
+  });
+  $('endNewBtn').addEventListener('click', function(){ wantChat=true; find(); });
+  $('endHomeBtn').addEventListener('click', function(){ wantChat=false; show(home); });
+  $('saveChatBtn').addEventListener('click', function(){
+    var lines=[]; messages.querySelectorAll('.msg').forEach(function(m){ lines.push(m.textContent); });
+    var blob=new Blob([lines.join('\n')],{type:'text/plain'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ochena-adda-chat.txt'; a.click();
   });
 if (window.visualViewport) {
     var fit = function () { document.body.style.height = window.visualViewport.height + 'px'; };
