@@ -280,6 +280,8 @@
     $('partnerName').textContent = data.partnerAlias;
     $('partnerSub').textContent = 'Connected · anonymous chat';
     show(chat);
+    input.disabled = false;
+    input.placeholder = 'Type a message…';
     addMsg('Partner found! Say hello 👋', 'system');
     if (data.icebreaker) addMsg('💡 Icebreaker: ' + data.icebreaker, 'ice');
     input.focus();
@@ -297,18 +299,27 @@
 
   socket.on('partner-left', function (data) {
     inChat = false;
+    input.disabled = true;
+    input.placeholder = 'Partner left — messaging closed';
     var why = data.reason === 'reported' ? 'Chat ended.'
       : data.reason === 'skipped' ? 'Your partner moved to someone new.'
       : 'Your partner left the chat.';
-    addMsg(why + ' Finding you a new partner…', 'system');
-    $('partnerSub').textContent = 'Disconnected';
-    setTimeout(function () {
-      if (!inChat) {
-        show(waiting);
-        clearInterval(pollTimer);
-        pollTimer = setInterval(function () { socket.emit('poll'); }, 4000);
-      }
-    }, 1200);
+    if (data.reason === 'skipped') {
+      // Partner pressed Next: I also auto-search for a new partner.
+      addMsg(why + ' Finding you a new partner…', 'system');
+      $('partnerSub').textContent = 'Disconnected';
+      setTimeout(function () {
+        if (!inChat) {
+          show(waiting);
+          clearInterval(pollTimer);
+          pollTimer = setInterval(function () { socket.emit('poll'); }, 4000);
+        }
+      }, 1200);
+    } else {
+      // Partner pressed Leave: I stay in this chat screen.
+      addMsg(why + ' You are still here — tap "New partner" when you want.', 'system');
+      $('partnerSub').textContent = 'Partner left';
+    }
   });
 
   socket.on('banned', function () {
