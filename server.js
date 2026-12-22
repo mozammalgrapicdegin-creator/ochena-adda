@@ -31,6 +31,7 @@ const queue = [];          // socketIds waiting for a match, in arrival order
 const rooms = new Map();   // roomId -> { a, b, startedAt }
 const banned = new Map();  // ip -> banUntil (timestamp)
 let roomSeq = 0;
+const reunions = new Map(); // id -> {a,b,expires,tapped:Set}
 let totalChats = 0;
 let totalMessages = 0;
 
@@ -112,11 +113,19 @@ function endRoom(roomId, reason, exceptId) {
   const room = rooms.get(roomId);
   if (!room) return;
   rooms.delete(roomId);
+  let reunionId = null;
+  if ((reason || 'left') === 'left') {
+    reunionId = 'r' + roomId + '-' + Date.now();
+    reunions.set(reunionId, { a: room.a, b: room.b, expires: Date.now() + 60000, tapped: new Set() });
+    setTimeout(() => reunions.delete(reunionId), 61000);
+  }
   for (const id of [room.a, room.b]) {
     const u = users.get(id);
     if (u && u.roomId === roomId) u.roomId = null;
     if (id !== exceptId) {
-      io.to(id).emit('partner-left', { reason: reason || 'left' });
+      io.to(id).emit('partner-left', { reason: reason || 'left', reunionId });
+    } else if (reunionId) {
+      io.to(id).emit('chat-ended', { reunionId });
     }
   }
 }
@@ -300,6 +309,30 @@ io.on('connection', (socket) => {
     broadcastStats();
   });
 
+
+  socket.on('talk-again', (data) => {
+    const r = data && reunions.get(data.reunionId);
+    if (!r || r.expires < Date.now() || (r.a !== socket.id && r.b !== socket.id)) {
+      socket.emit('talk-again-failed'); return;
+    }
+    r.tapped.add(socket.id);
+    const otherId = r.a === socket.id ? r.b : r.a;
+    io.to(otherId).emit('talk-again-request');
+    if (r.tapped.has(r.a) && r.tapped.has(r.b)) {
+      const other = users.get(otherId);
+      if (!other || me.roomId || other.roomId) { socket.emit('talk-again-failed'); return; }
+      removeFromQueue(r.a); removeFromQueue(r.b);
+      reunions.delete(data.reunionId);
+      const roomId = ++roomSeq;
+      rooms.set(roomId, { a: r.a, b: r.b, startedAt: Date.now() });
+      me.roomId = roomId; other.roomId = roomId;
+      socket.emit('matched', { partnerAlias: other.alias, reunion: true });
+      io.to(otherId).emit('matched', { partnerAlias: me.alias, reunion: true });
+      broadcastStats();
+    } else {
+      socket.emit('talk-again-waiting');
+    }
+  });
 
   socket.on('disconnect', () => {
     if (me.roomId) endRoom(me.roomId, 'left', socket.id);
