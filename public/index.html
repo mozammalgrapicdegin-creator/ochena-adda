@@ -257,6 +257,11 @@
     pollTimer = setInterval(function () { socket.emit('poll'); }, 4000);
   }
   $('startBtn').addEventListener('click', find);
+  var wantChat = false;
+  $('startBtn').addEventListener('click', function(){ wantChat = true; });
+  $('cancelBtn').addEventListener('click', function(){ wantChat = false; });
+  socket.on('disconnect', function(){ if (wantChat) $('partnerSub').textContent = 'Reconnecting…'; });
+  socket.on('connect', function(){ if (wantChat) find(); });
   $('cancelBtn').addEventListener('click', function () {
     clearInterval(pollTimer);
     socket.emit('cancel-find');
@@ -363,7 +368,7 @@
     pollTimer = setInterval(function () { socket.emit('poll'); }, 4000);
   });
   $('leaveBtn').addEventListener('click', function () {
-    socket.emit('leave');
+    wantChat=false; socket.emit('leave');
     inChat = false;
     show(home);
   });
