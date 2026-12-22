@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2","socket.io":"^4.7.5"},"description":"অচেনা আড্ডা — anonymous stranger chat, no account needed","engines":{"node":">=18"},"main":"server.js","name":"ochena-adda","scripts":{"start":"node server.js"},"version":"1.0.0"}
