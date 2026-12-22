@@ -139,10 +139,7 @@ function tryMatch(socket) {
     let score = 0;
     if (me.topic !== 'any' && me.topic === other.topic) score += 2;
     if (me.mood !== 'any' && me.mood === other.mood) score += 1;
-    // After 15s waiting, accept anyone so nobody waits forever.
-    const waitedLong = now - (me.queueSince || now) > 15000 ||
-                       now - (other.queueSince || now) > 15000;
-    if (score === 0 && me.topic !== 'any' && other.topic !== 'any' && !waitedLong) continue;
+    // Instant matching: topic/mood only rank preference, never block.
     if (score > bestScore) { bestScore = score; bestIdx = i; }
   }
   if (bestIdx === -1) return false;
