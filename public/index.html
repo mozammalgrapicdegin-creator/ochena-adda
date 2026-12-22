@@ -13,7 +13,7 @@
     --ok:#37d67a; --radius:18px;
   }
   *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent}
-  html,body{height:100dvh;overflow:hidden}
+  html,body{height:100dvh;overflow:hidden;position:fixed;inset:0;width:100%}
   body{
     font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;
     background:radial-gradient(900px 500px at 80% -10%,#2a2d63 0%,var(--bg) 55%);
@@ -94,7 +94,7 @@
   }
   #nextBtn{background:var(--accent); color:#fff}
   #leaveBtn{background:var(--card2); color:var(--muted)}
-  #messages{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:6px 2px 14px; display:flex; flex-direction:column; gap:8px; min-height:200px}
+  #messages{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:6px 2px 14px; display:flex; flex-direction:column; gap:8px}
   .msg{max-width:82%; padding:11px 15px; border-radius:18px; font-size:15.5px; line-height:1.55; word-break:break-word; white-space:pre-wrap}
   .msg.me{align-self:flex-end; background:var(--me); border-bottom-right-radius:6px}
   .msg.partner{align-self:flex-start; background:var(--partner); border-bottom-left-radius:6px}
@@ -116,6 +116,7 @@
     background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border:none;
     border-radius:50%; width:52px; height:52px; font-size:20px; cursor:pointer; flex-shrink:0;
   }
+  body.chat-mode footer{display:none}
   footer{text-align:center; padding:8px; font-size:12px; color:var(--muted); flex-shrink:0}
   .seen-mark{align-self:flex-end; font-size:11px; color:var(--muted); margin-top:-4px}
 </style>
@@ -214,6 +215,7 @@
   function show(el) {
     [home, waiting, chat].forEach(function (s) { s.style.display = 'none'; });
     el.style.display = el === chat ? 'flex' : 'block';
+    document.body.classList.toggle('chat-mode', el === chat);
   }
   function bn(n) { return String(n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); }
 
