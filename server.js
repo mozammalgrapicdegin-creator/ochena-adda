@@ -1,6 +1,6 @@
 'use strict';
 /**
- * অচেনা আড্ডা (Ochena Adda) — anonymous stranger chat.
+ * Ochena Adda — anonymous stranger chat.
  * Node.js + Express + Socket.io. In-memory only, no database.
  * Messages are never stored after a chat ends.
  */
@@ -37,16 +37,16 @@ let totalMessages = 0;
 const TOPICS = ['any', 'adda', 'mon', 'gan', 'porashona', 'career', 'golpo'];
 const MOODS = ['any', 'hasikhushi', 'monkharap', 'bore', 'chinta'];
 
-const ALIAS_A = ['নীরব', 'হাসিখুশি', 'আড্ডাবাজ', 'স্বপ্নচারী', 'চায়ের কাপ', 'বৃষ্টিভেজা', 'রাতজাগা', 'গল্পবাজ', 'মনভোলা', 'শান্ত', 'দুষ্টু', 'কবি মন'];
-const ALIAS_B = ['শ্রোতা', 'পথিক', 'বন্ধু', 'যাত্রী', 'মানুষ', 'আত্মা', 'ছায়া', 'পাখি', 'তারা', 'মেঘ'];
+const ALIAS_A = ['Silent', 'Happy', 'Chatty', 'Dreamer', 'Tea Cup', 'Rainy', 'Night Owl', 'Storyteller', 'Forgetful', 'Calm', 'Naughty', 'Poet'];
+const ALIAS_B = ['Listener', 'Walker', 'Friend', 'Traveler', 'Soul', 'Shadow', 'Bird', 'Star', 'Cloud', 'Moon'];
 const ICEBREAKERS = [
-  'তোমার এলাকায় এখন আবহাওয়া কেমন?',
-  'আজ সারাদিনে সবচেয়ে মজার ঘটনা কী?',
-  'চা নাকি কফি — কোনটা বেশি পছন্দ?',
-  'শেষ কোন গানটা বারবার শুনছো?',
-  'তোমার জেলার সবচেয়ে বিখ্যাত খাবার কী?',
-  'ছুটি পেলে কোথায় ঘুরতে যেতে চাও?',
-  'আজ মনটা কেমন আছে সত্যি করে বলো তো?',
+  'How is the weather where you are?',
+  'What was the funniest thing today?',
+  'Tea or coffee — which one?',
+  'Which song are you replaying lately?',
+  'What is your district famous for eating?',
+  'Where would you travel on a holiday?',
+  'Honestly, how is your mood today?',
 ];
 
 // Basic profanity list (Bengali + English). Extend freely.
@@ -229,7 +229,7 @@ io.on('connection', (socket) => {
     const now = Date.now();
     me.msgTimes = me.msgTimes.filter((t) => now - t < 10000);
     if (me.msgTimes.length >= 20) {
-      socket.emit('system', { text: 'একটু ধীরে লিখো বন্ধু, স্প্যাম ধরা পড়ছে।' });
+      socket.emit('system', { text: 'Slow down a bit, friend — spam detected.' });
       return;
     }
     me.msgTimes.push(now);
@@ -237,9 +237,9 @@ io.on('connection', (socket) => {
     const reason = blockedReason(text);
     if (reason) {
       const msgs = {
-        phone: 'নিরাপত্তার জন্য মোবাইল নম্বর পাঠানো যাবে না।',
-        email: 'নিরাপত্তার জন্য ইমেইল পাঠানো যাবে না।',
-        link: 'নিরাপত্তার জন্য লিংক বা সোশ্যাল আইডি পাঠানো যাবে না।',
+        phone: 'For safety, phone numbers cannot be sent.',
+        email: 'For safety, emails cannot be sent.',
+        link: 'For safety, links or social IDs cannot be sent.',
       };
       socket.emit('system', { text: msgs[reason] });
       return;
@@ -299,7 +299,7 @@ io.on('connection', (socket) => {
       }
     }
     endRoom(me.roomId, 'reported', socket.id);
-    socket.emit('system', { text: 'রিপোর্ট পেয়েছি, ধন্যবাদ। চ্যাট শেষ করা হয়েছে।' });
+    socket.emit('system', { text: 'Report received, thanks. Chat ended.' });
     broadcastStats();
   });
 
@@ -312,5 +312,5 @@ io.on('connection', (socket) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`অচেনা আড্ডা চলছে: http://localhost:${PORT}`);
+  console.log(`Ochena Adda running: http://localhost:${PORT}`);
 });
